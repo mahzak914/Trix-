@@ -1,0 +1,1712 @@
+
+
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل لعبة التركس</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    background: #2c5530;
+    background-image: 
+        repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(255,255,255,0.03) 49px, rgba(255,255,255,0.03) 50px),
+        repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(255,255,255,0.03) 49px, rgba(255,255,255,0.03) 50px);
+    color: #e8e8e8;
+    overflow-x: hidden;
+}
+
+/* Chalkboard frame */
+.chalkboard-frame {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+.chalkboard-frame::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border: 18px solid #5c3a1e;
+    border-image: linear-gradient(135deg, #8B6914, #5c3a1e, #8B6914, #3e2510, #8B6914) 1;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    min-height: 100vh;
+}
+
+/* Chalk text effect */
+.chalk-text {
+    color: #f0f0f0;
+    text-shadow: 
+        0 0 5px rgba(255,255,255,0.3),
+        0 0 10px rgba(255,255,255,0.1);
+    letter-spacing: 1px;
+}
+
+.chalk-title {
+    font-size: 2.5em;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #ffffff;
+    text-shadow: 
+        0 0 7px rgba(255,255,255,0.4),
+        0 0 15px rgba(255,255,255,0.15),
+        2px 2px 4px rgba(0,0,0,0.3);
+    font-weight: 900;
+}
+
+.chalk-subtitle {
+    text-align: center;
+    font-size: 1.1em;
+    opacity: 0.7;
+    margin-bottom: 30px;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 14px 36px;
+    border: 2px solid rgba(255,255,255,0.6);
+    background: transparent;
+    color: #f0f0f0;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.15em;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-shadow: 0 0 5px rgba(255,255,255,0.2);
+    position: relative;
+    overflow: hidden;
+}
+.btn:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: rgba(255,255,255,0.12);
+    border-color: #ffd700;
+    color: #ffd700;
+}
+.btn-primary:hover {
+    background: rgba(255,215,0,0.15);
+}
+
+.btn-danger {
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+}
+.btn-danger:hover {
+    background: rgba(255,107,107,0.15);
+}
+
+.btn-success {
+    border-color: #51cf66;
+    color: #51cf66;
+}
+.btn-success:hover {
+    background: rgba(81,207,102,0.15);
+}
+
+.btn-small {
+    padding: 8px 20px;
+    font-size: 0.95em;
+}
+
+/* Screens */
+.screen {
+    display: none;
+}
+.screen.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Home screen */
+#home-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    gap: 20px;
+}
+
+.home-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 30px;
+    width: 100%;
+    max-width: 350px;
+}
+.home-buttons .btn {
+    width: 100%;
+    text-align: center;
+    font-size: 1.3em;
+    padding: 18px;
+}
+
+.cards-decoration {
+    font-size: 4em;
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(255,255,255,0.2);
+}
+
+/* Player setup */
+#setup-screen {
+    max-width: 500px;
+    margin: 0 auto;
+    padding-top: 40px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+.input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1.05em;
+    opacity: 0.85;
+}
+.input-group input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    color: #f0f0f0;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.1em;
+    outline: none;
+    transition: all 0.3s;
+}
+.input-group input:focus {
+    border-color: #ffd700;
+    background: rgba(255,255,255,0.12);
+    box-shadow: 0 0 10px rgba(255,215,0,0.2);
+}
+.input-group input::placeholder {
+    color: rgba(255,255,255,0.3);
+}
+
+.player-number {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    border-radius: 50%;
+    background: rgba(255,215,0,0.2);
+    color: #ffd700;
+    font-weight: 700;
+    margin-left: 8px;
+}
+
+/* Scoreboard bar */
+.scoreboard-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(180deg, #1a3a1e 0%, #224428 100%);
+    border-bottom: 3px solid #8B6914;
+    padding: 8px 15px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: -30px -20px 20px -20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+.score-item {
+    text-align: center;
+    flex: 1;
+    padding: 4px 8px;
+    position: relative;
+}
+.score-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 1px;
+    background: rgba(255,255,255,0.15);
+}
+.score-item .player-name {
+    font-size: 0.8em;
+    opacity: 0.75;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80px;
+    margin: 0 auto;
+}
+.score-item .player-score {
+    font-size: 1.2em;
+    font-weight: 800;
+    color: #ffd700;
+}
+.score-item .player-rank {
+    font-size: 0.7em;
+    opacity: 0.5;
+}
+
+/* Game area */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.game-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.round-info {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 2px dashed rgba(255,255,255,0.2);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+}
+.round-info h3 {
+    font-size: 1.3em;
+    color: #ffd700;
+    margin-bottom: 5px;
+}
+.round-info p {
+    opacity: 0.7;
+    font-size: 0.95em;
+}
+
+/* Trex scoring */
+.trex-scoring {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.trex-player-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+.trex-player-row:hover {
+    background: rgba(255,255,255,0.08);
+}
+.trex-player-row .name {
+    font-weight: 700;
+    font-size: 1.1em;
+    flex: 1;
+}
+
+.rank-select {
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: #f0f0f0;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1em;
+    outline: none;
+    cursor: pointer;
+    min-width: 120px;
+}
+.rank-select:focus {
+    border-color: #ffd700;
+}
+.rank-select option {
+    background: #2c5530;
+    color: #f0f0f0;
+}
+
+/* Lotosh scoring */
+.lotosh-section {
+    margin-bottom: 25px;
+    padding: 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+}
+.lotosh-section h4 {
+    margin-bottom: 15px;
+    color: #ffd700;
+    font-size: 1.15em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.lotosh-section h4 .icon {
+    font-size: 1.3em;
+}
+.section-info {
+    font-size: 0.85em;
+    opacity: 0.6;
+    font-weight: 400;
+    margin-right: 10px;
+}
+
+.counter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+}
+.counter-row .name {
+    font-weight: 600;
+    flex: 1;
+    font-size: 1em;
+}
+.counter-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.counter-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: transparent;
+    color: #f0f0f0;
+    font-size: 1.3em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-family: 'Tajawal', sans-serif;
+}
+.counter-btn:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: #ffd700;
+    color: #ffd700;
+}
+.counter-btn:active {
+    transform: scale(0.9);
+}
+.counter-value {
+    font-size: 1.3em;
+    font-weight: 800;
+    min-width: 30px;
+    text-align: center;
+    color: #ffd700;
+}
+.counter-points {
+    font-size: 0.85em;
+    opacity: 0.6;
+    min-width: 50px;
+    text-align: left;
+}
+
+/* Choice select for queens and king */
+.choice-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+}
+.choice-row .label {
+    font-weight: 600;
+    flex: 1;
+}
+.choice-row select {
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: #f0f0f0;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1em;
+    outline: none;
+    cursor: pointer;
+    min-width: 140px;
+}
+.choice-row select:focus {
+    border-color: #ffd700;
+}
+.choice-row select option {
+    background: #2c5530;
+    color: #f0f0f0;
+}
+
+/* Request choice */
+.request-choice {
+    text-align: center;
+    padding: 30px 20px;
+}
+.request-choice h3 {
+    font-size: 1.4em;
+    margin-bottom: 8px;
+    color: #ffd700;
+}
+.request-choice p {
+    opacity: 0.7;
+    margin-bottom: 25px;
+}
+.request-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.request-btn {
+    padding: 20px 40px;
+    border: 3px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+    color: #f0f0f0;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.2em;
+    font-weight: 700;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    min-width: 150px;
+}
+.request-btn:hover {
+    background: rgba(255,215,0,0.1);
+    border-color: #ffd700;
+    color: #ffd700;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.request-btn:active {
+    transform: translateY(0);
+}
+.request-btn.selected {
+    background: rgba(255,215,0,0.15);
+    border-color: #ffd700;
+    color: #ffd700;
+}
+.request-btn .icon {
+    font-size: 2em;
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* Summary table */
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+.summary-table th, .summary-table td {
+    padding: 10px 12px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.summary-table th {
+    color: #ffd700;
+    font-weight: 700;
+    font-size: 0.95em;
+    border-bottom: 2px solid rgba(255,215,0,0.3);
+}
+.summary-table td {
+    font-size: 1em;
+}
+.summary-table tr:hover td {
+    background: rgba(255,255,255,0.03);
+}
+.positive { color: #51cf66; }
+.negative { color: #ff6b6b; }
+.zero { color: #aaa; }
+
+/* Validation */
+.validation-error {
+    color: #ff6b6b;
+    font-size: 0.9em;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(255,107,107,0.1);
+    border-radius: 6px;
+    border: 1px solid rgba(255,107,107,0.2);
+    display: none;
+}
+.validation-error.show {
+    display: block;
+    animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Final results */
+.final-results {
+    text-align: center;
+    padding-top: 40px;
+}
+.final-results h2 {
+    font-size: 2.2em;
+    color: #ffd700;
+    margin-bottom: 30px;
+    text-shadow: 0 0 10px rgba(255,215,0,0.3);
+}
+
+.result-card {
+    display: flex;
+    align-items: center;
+    padding: 18px 24px;
+    margin-bottom: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    transition: all 0.3s;
+}
+.result-card:hover {
+    background: rgba(255,255,255,0.08);
+    transform: translateX(-5px);
+}
+.result-card.first {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.08);
+}
+.result-card.second {
+    border-color: #c0c0c0;
+    background: rgba(192,192,192,0.05);
+}
+.result-card.third {
+    border-color: #cd7f32;
+    background: rgba(205,127,50,0.05);
+}
+
+.result-rank {
+    font-size: 2.5em;
+    font-weight: 900;
+    margin-left: 20px;
+    min-width: 60px;
+}
+.result-card.first .result-rank { color: #ffd700; }
+.result-card.second .result-rank { color: #c0c0c0; }
+.result-card.third .result-rank { color: #cd7f32; }
+.result-card:nth-child(4) .result-rank { color: #888; }
+
+.result-details {
+    flex: 1;
+    text-align: right;
+}
+.result-details .name {
+    font-size: 1.4em;
+    font-weight: 700;
+}
+.result-details .score {
+    font-size: 1.1em;
+    opacity: 0.7;
+}
+
+.result-medal {
+    font-size: 2.5em;
+    margin-right: 10px;
+}
+
+/* Saved games */
+.saved-games-list {
+    margin-top: 20px;
+}
+.saved-game-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.saved-game-item:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,215,0,0.3);
+}
+.saved-game-info {
+    flex: 1;
+}
+.saved-game-info .title {
+    font-weight: 700;
+    font-size: 1.05em;
+    margin-bottom: 4px;
+}
+.saved-game-info .details {
+    font-size: 0.85em;
+    opacity: 0.6;
+}
+.saved-game-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.no-saved-games {
+    text-align: center;
+    padding: 40px;
+    opacity: 0.5;
+    font-size: 1.1em;
+}
+
+/* Round summary overlay */
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.overlay.active {
+    display: flex;
+}
+.overlay-content {
+    background: #2c5530;
+    border: 3px solid #8B6914;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: fadeIn 0.3s ease;
+}
+.overlay-content h3 {
+    text-align: center;
+    color: #ffd700;
+    font-size: 1.4em;
+    margin-bottom: 20px;
+}
+
+/* Lotosh total tracker */
+.lotosh-total {
+    margin-top: 15px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    border: 1px dashed rgba(255,215,0,0.3);
+}
+.lotosh-total-title {
+    color: #ffd700;
+    font-weight: 700;
+    margin-bottom: 10px;
+    font-size: 1.05em;
+}
+.lotosh-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 0.95em;
+}
+.lotosh-total-row .val {
+    font-weight: 700;
+}
+
+.divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 15px 0;
+}
+
+/* Confirm dialog */
+.confirm-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 300;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.confirm-overlay.active {
+    display: flex;
+}
+.confirm-box {
+    background: #2c5530;
+    border: 3px solid #8B6914;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+}
+.confirm-box h3 {
+    color: #ffd700;
+    margin-bottom: 15px;
+}
+.confirm-box p {
+    margin-bottom: 25px;
+    opacity: 0.8;
+}
+.confirm-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .chalk-title { font-size: 1.8em; }
+    .container { padding: 20px 12px; }
+    .scoreboard-bar { 
+        margin: -20px -12px 15px -12px; 
+        padding: 6px 8px;
+        flex-wrap: wrap;
+    }
+    .score-item .player-name { font-size: 0.7em; max-width: 60px; }
+    .score-item .player-score { font-size: 1em; }
+    .request-buttons { flex-direction: column; align-items: center; }
+    .request-btn { min-width: 200px; }
+    .btn { padding: 10px 20px; font-size: 1em; }
+    .result-card { padding: 14px 16px; }
+    .result-rank { font-size: 2em; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #1a3a1e; }
+::-webkit-scrollbar-thumb { background: #5c3a1e; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #8B6914; }
+
+/* Progress bar */
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ffaa00);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+/* Kingdom badge */
+.kingdom-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.kingdom-badge.trex { background: rgba(81,207,102,0.2); color: #51cf66; border: 1px solid rgba(81,207,102,0.3); }
+.kingdom-badge.lotosh { background: rgba(255,107,107,0.2); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.3); }
+
+.owner-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    background: rgba(255,215,0,0.15);
+    color: #ffd700;
+    border: 1px solid rgba(255,215,0,0.25);
+    margin-right: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="chalkboard-frame"></div>
+
+<div class="container" id="app">
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="home-screen">
+        <div class="cards-decoration">♠ ♥ ♦ ♣</div>
+        <h1 class="chalk-title">لعبة التركس</h1>
+        <p class="chalk-subtitle">سجّل نتائج اللعبة بسهولة</p>
+        <div class="home-buttons">
+            <button class="btn btn-primary" onclick="showScreen('setup-screen')">🎮 لعبة جديدة</button>
+            <button class="btn" onclick="showSavedGames()">💾 الألعاب المحفوظة</button>
+        </div>
+    </div>
+
+    <!-- SETUP SCREEN -->
+    <div class="screen" id="setup-screen">
+        <h2 class="chalk-title" style="font-size:1.8em;">أسماء اللاعبين</h2>
+        <p class="chalk-subtitle">أدخل أسماء اللاعبين الأربعة</p>
+        <div class="input-group">
+            <label><span class="player-number">1</span> اللاعب الأول</label>
+            <input type="text" id="p1name" placeholder="اسم اللاعب الأول" maxlength="20">
+        </div>
+        <div class="input-group">
+            <label><span class="player-number">2</span> اللاعب الثاني</label>
+            <input type="text" id="p2name" placeholder="اسم اللاعب الثاني" maxlength="20">
+        </div>
+        <div class="input-group">
+            <label><span class="player-number">3</span> اللاعب الثالث</label>
+            <input type="text" id="p3name" placeholder="اسم اللاعب الثالث" maxlength="20">
+        </div>
+        <div class="input-group">
+            <label><span class="player-number">4</span> اللاعب الرابع</label>
+            <input type="text" id="p4name" placeholder="اسم اللاعب الرابع" maxlength="20">
+        </div>
+        <div class="validation-error" id="setup-error">يرجى إدخال أسماء جميع اللاعبين</div>
+        <div style="display:flex; gap:12px; margin-top:20px; justify-content:center;">
+            <button class="btn" onclick="showScreen('home-screen')">↩ رجوع</button>
+            <button class="btn btn-primary" onclick="startGame()">▶ ابدأ اللعبة</button>
+        </div>
+    </div>
+
+    <!-- SAVED GAMES SCREEN -->
+    <div class="screen" id="saved-screen">
+        <h2 class="chalk-title" style="font-size:1.8em;">💾 الألعاب المحفوظة</h2>
+        <div id="saved-games-container"></div>
+        <div style="text-align:center; margin-top:20px;">
+            <button class="btn" onclick="showScreen('home-screen')">↩ رجوع</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="screen" id="game-screen">
+        <div class="scoreboard-bar" id="scoreboard-bar"></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="game-header">
+            <div class="game-actions">
+                <button class="btn btn-small btn-success" onclick="saveGame()">💾 حفظ</button>
+                <button class="btn btn-small btn-danger" onclick="confirmNewGame()">🔄 لعبة جديدة</button>
+                <button class="btn btn-small" onclick="confirmGoHome()">🏠 الرئيسية</button>
+            </div>
+        </div>
+        <div id="game-content"></div>
+    </div>
+
+    <!-- FINAL RESULTS SCREEN -->
+    <div class="screen" id="results-screen">
+        <div class="final-results" id="final-results"></div>
+    </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay" id="confirm-dialog">
+    <div class="confirm-box">
+        <h3 id="confirm-title">تأكيد</h3>
+        <p id="confirm-message">هل أنت متأكد؟</p>
+        <div class="confirm-buttons">
+            <button class="btn btn-small" onclick="closeConfirm()">إلغاء</button>
+            <button class="btn btn-small btn-danger" id="confirm-yes-btn">نعم</button>
+        </div>
+    </div>
+</div>
+
+<!-- Round Summary Overlay -->
+<div class="overlay" id="round-summary-overlay">
+    <div class="overlay-content" id="round-summary-content"></div>
+</div>
+
+<script>
+// ==================== GAME STATE ====================
+let gameState = {
+    players: ['', '', '', ''],
+    scores: [0, 0, 0, 0],
+    currentRound: 0, // 0-7 (8 rounds total)
+    roundResults: [], // stores results of each completed round
+    kingdoms: [], // 4 kingdoms, each with {owner, rounds: [{type, scores}]}
+    phase: 'choose-request', // 'choose-request', 'play-trex', 'play-lotosh', 'round-summary'
+    currentKingdom: 0, // 0-3
+    currentRoundInKingdom: 0, // 0 or 1
+    firstRequest: null, // 'trex' or 'lotosh'
+};
+
+// ==================== SCREEN MANAGEMENT ====================
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+}
+
+// ==================== SETUP ====================
+function startGame() {
+    const names = [
+        document.getElementById('p1name').value.trim(),
+        document.getElementById('p2name').value.trim(),
+        document.getElementById('p3name').value.trim(),
+        document.getElementById('p4name').value.trim()
+    ];
+    if (names.some(n => n === '')) {
+        document.getElementById('setup-error').classList.add('show');
+        return;
+    }
+    document.getElementById('setup-error').classList.remove('show');
+
+    gameState = {
+        players: names,
+        scores: [0, 0, 0, 0],
+        currentRound: 0,
+        roundResults: [],
+        kingdoms: [],
+        phase: 'choose-request',
+        currentKingdom: 0,
+        currentRoundInKingdom: 0,
+        firstRequest: null
+    };
+
+    // Initialize kingdoms
+    for (let i = 0; i < 4; i++) {
+        gameState.kingdoms.push({
+            owner: i,
+            rounds: [] // will have 2 rounds
+        });
+    }
+
+    showScreen('game-screen');
+    updateScoreboard();
+    updateProgress();
+    renderGamePhase();
+}
+
+// ==================== SCOREBOARD ====================
+function updateScoreboard() {
+    const bar = document.getElementById('scoreboard-bar');
+    // Create sorted array for ranking
+    let sorted = gameState.players.map((name, i) => ({name, score: gameState.scores[i], index: i}));
+    sorted.sort((a, b) => b.score - a.score);
+
+    // Assign ranks
+    let ranks = [0, 0, 0, 0];
+    sorted.forEach((p, idx) => {
+        ranks[p.index] = idx + 1;
+    });
+
+    bar.innerHTML = gameState.players.map((name, i) => `
+        <div class="score-item">
+            <div class="player-rank">#${ranks[i]}</div>
+            <div class="player-name">${name}</div>
+            <div class="player-score ${gameState.scores[i] >= 0 ? 'positive' : 'negative'}">${gameState.scores[i]}</div>
+        </div>
+    `).join('');
+}
+
+function updateProgress() {
+    const pct = (gameState.currentRound / 8) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ==================== GAME RENDERING ====================
+function renderGamePhase() {
+    const content = document.getElementById('game-content');
+    const kingdom = gameState.kingdoms[gameState.currentKingdom];
+    const ownerName = gameState.players[kingdom.owner];
+    const roundInKingdom = gameState.currentRoundInKingdom;
+    const overallRound = gameState.currentRound + 1;
+
+    if (gameState.phase === 'choose-request') {
+        // Determine what type the player must choose
+        if (roundInKingdom === 0) {
+            // First round in kingdom - player chooses
+            content.innerHTML = `
+                <div class="round-info">
+                    <h3>الجولة ${overallRound} من 8</h3>
+                    <p><span class="owner-badge">👑 مملكة ${ownerName}</span> الطلبة الأولى</p>
+                </div>
+                <div class="request-choice">
+                    <h3>ماذا يطلب ${ownerName}؟</h3>
+                    <p>اختر نوع الطلبة الأولى</p>
+                    <div class="request-buttons">
+                        <button class="request-btn" onclick="chooseRequest('trex')">
+                            <span class="icon">🃏</span>
+                            تركس
+                        </button>
+                        <button class="request-btn" onclick="chooseRequest('lotosh')">
+                            <span class="icon">👋</span>
+                            لطوش
+                        </button>
+                    </div>
+                </div>
+            `;
+        } else {
+            // Second round - automatic opposite
+            const autoType = gameState.firstRequest === 'trex' ? 'lotosh' : 'trex';
+            const typeName = autoType === 'trex' ? 'تركس' : 'لطوش';
+            content.innerHTML = `
+                <div class="round-info">
+                    <h3>الجولة ${overallRound} من 8</h3>
+                    <p><span class="owner-badge">👑 مملكة ${ownerName}</span> الطلبة الثانية</p>
+                </div>
+                <div class="request-choice">
+                    <h3>الطلبة الثانية: ${typeName}</h3>
+                    <p>بما أن الطلبة الأولى كانت ${gameState.firstRequest === 'trex' ? 'تركس' : 'لطوش'}، الطلبة الثانية تلقائياً ${typeName}</p>
+                    <div class="request-buttons">
+                        <button class="request-btn selected" onclick="startRound('${autoType}')">
+                            <span class="icon">${autoType === 'trex' ? '🃏' : '👋'}</span>
+                            ابدأ ${typeName}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    } else if (gameState.phase === 'play-trex') {
+        renderTrexRound(content, ownerName, overallRound);
+    } else if (gameState.phase === 'play-lotosh') {
+        renderLotoshRound(content, ownerName, overallRound);
+    }
+}
+
+function chooseRequest(type) {
+    gameState.firstRequest = type;
+    startRound(type);
+}
+
+function startRound(type) {
+    gameState.phase = type === 'trex' ? 'play-trex' : 'play-lotosh';
+    renderGamePhase();
+}
+
+// ==================== TREX ROUND ====================
+function renderTrexRound(content, ownerName, overallRound) {
+    content.innerHTML = `
+        <div class="round-info">
+            <h3>الجولة ${overallRound} من 8</h3>
+            <p>
+                <span class="owner-badge">👑 مملكة ${ownerName}</span>
+                <span class="kingdom-badge trex">🃏 تركس</span>
+            </p>
+        </div>
+        <div class="lotosh-section">
+            <h4>ترتيب اللاعبين حسب الإنهاء</h4>
+            <p style="font-size:0.85em; opacity:0.6; margin-bottom:15px;">
+                الأول: 40 نقطة | الثاني: 30 نقطة | الثالث: 20 نقطة | الرابع: 10 نقاط
+            </p>
+            ${[1,2,3,4].map(rank => `
+                <div class="choice-row">
+                    <span class="label">المركز ${rank === 1 ? 'الأول 🥇' : rank === 2 ? 'الثاني 🥈' : rank === 3 ? 'الثالث 🥉' : 'الرابع'}</span>
+                    <select id="trex-rank-${rank}" onchange="validateTrexRanks()">
+                        <option value="">-- اختر اللاعب --</option>
+                        ${gameState.players.map((p, i) => `<option value="${i}">${p}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('')}
+        </div>
+        <div class="validation-error" id="trex-error"></div>
+        <div style="text-align:center; margin-top:20px;">
+            <button class="btn btn-primary" onclick="submitTrexRound()">✅ تأكيد النتائج</button>
+        </div>
+    `;
+}
+
+function validateTrexRanks() {
+    // Just clear error on change
+    document.getElementById('trex-error').classList.remove('show');
+}
+
+function submitTrexRound() {
+    const ranks = [];
+    for (let r = 1; r <= 4; r++) {
+        const val = document.getElementById(`trex-rank-${r}`).value;
+        if (val === '') {
+            showError('trex-error', 'يرجى اختيار لاعب لكل مركز');
+            return;
+        }
+        ranks.push(parseInt(val));
+    }
+
+    // Check for duplicates
+    const unique = new Set(ranks);
+    if (unique.size !== 4) {
+        showError('trex-error', 'لا يمكن أن يكون نفس اللاعب في أكثر من مركز');
+        return;
+    }
+
+    const points = [40, 30, 20, 10];
+    const roundScores = [0, 0, 0, 0];
+    ranks.forEach((playerIdx, rankIdx) => {
+        roundScores[playerIdx] = points[rankIdx];
+    });
+
+    // Apply scores
+    for (let i = 0; i < 4; i++) {
+        gameState.scores[i] += roundScores[i];
+    }
+
+    // Save round result
+    gameState.roundResults.push({
+        type: 'trex',
+        kingdom: gameState.currentKingdom,
+        owner: gameState.players[gameState.kingdoms[gameState.currentKingdom].owner],
+        scores: [...roundScores],
+        details: { ranks: ranks.map(r => gameState.players[r]) }
+    });
+
+    showRoundSummary(roundScores, 'تركس');
+}
+
+// ==================== LOTOSH ROUND ====================
+function renderLotoshRound(content, ownerName, overallRound) {
+    content.innerHTML = `
+        <div class="round-info">
+            <h3>الجولة ${overallRound} من 8</h3>
+            <p>
+                <span class="owner-badge">👑 مملكة ${ownerName}</span>
+                <span class="kingdom-badge lotosh">👋 لطوش</span>
+            </p>
+        </div>
+
+        <!-- Lotosh (Tricks) -->
+        <div class="lotosh-section">
+            <h4><span class="icon">👋</span> اللطوش <span class="section-info">(كل لطشة = -3 نقاط، المجموع 13 لطشة)</span></h4>
+            ${gameState.players.map((p, i) => `
+                <div class="counter-row">
+                    <span class="name">${p}</span>
+                    <div class="counter-controls">
+                        <button class="counter-btn" onclick="adjustCounter('lotosh', ${i}, -1)">−</button>
+                        <span class="counter-value" id="lotosh-count-${i}">0</span>
+                        <button class="counter-btn" onclick="adjustCounter('lotosh', ${i}, 1)">+</button>
+                        <span class="counter-points" id="lotosh-pts-${i}">0</span>
+                    </div>
+                </div>
+            `).join('')}
+            <div style="text-align:left; font-size:0.85em; opacity:0.6; margin-top:8px;">
+                المجموع: <span id="lotosh-total-count">0</span>/13
+            </div>
+        </div>
+
+        <!-- Diamonds -->
+        <div class="lotosh-section">
+            <h4><span class="icon">♦</span> ورق الديناري <span class="section-info">(كل ورقة = -2 نقطة، المجموع 13 ورقة)</span></h4>
+            ${gameState.players.map((p, i) => `
+                <div class="counter-row">
+                    <span class="name">${p}</span>
+                    <div class="counter-controls">
+                        <button class="counter-btn" onclick="adjustCounter('diamonds', ${i}, -1)">−</button>
+                        <span class="counter-value" id="diamonds-count-${i}">0</span>
+                        <button class="counter-btn" onclick="adjustCounter('diamonds', ${i}, 1)">+</button>
+                        <span class="counter-points" id="diamonds-pts-${i}">0</span>
+                    </div>
+                </div>
+            `).join('')}
+            <div style="text-align:left; font-size:0.85em; opacity:0.6; margin-top:8px;">
+                المجموع: <span id="diamonds-total-count">0</span>/13
+            </div>
+        </div>
+
+        <!-- Queens -->
+        <div class="lotosh-section">
+            <h4><span class="icon">👸</span> البنات <span class="section-info">(كل بنت = -5 نقاط، المجموع 4 بنات)</span></h4>
+            ${['بنت البستون♠', 'بنت الديناري ♦', 'بنت السنك♣', 'بنت الكبة♥'].map((q, qi) => `
+                <div class="choice-row">
+                    <span class="label">${q}</span>
+                    <select id="queen-${qi}">
+                        <option value="">-- مين أكلها؟ --</option>
+                        ${gameState.players.map((p, i) => `<option value="${i}">${p}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('')}
+        </div>
+
+        <!-- King of Spades -->
+        <div class="lotosh-section">
+            <h4><span class="icon">🤴</span> شيخ الكبة <span class="section-info">(-15 نقطة)</span></h4>
+            <div class="choice-row">
+                <span class="label">شيخ الكبة ♠</span>
+                <select id="king-spades">
+                    <option value="">-- مين أكله؟ --</option>
+                    ${gameState.players.map((p, i) => `<option value="${i}">${p}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+
+        <!-- Running total display -->
+        <div class="lotosh-total" id="lotosh-running-total"></div>
+
+        <div class="validation-error" id="lotosh-error"></div>
+        <div style="text-align:center; margin-top:20px;">
+            <button class="btn btn-primary" onclick="submitLotoshRound()">✅ تأكيد النتائج</button>
+        </div>
+    `;
+
+    updateLotoshRunningTotal();
+}
+
+// Counter data
+let counters = {
+    lotosh: [0, 0, 0, 0],
+    diamonds: [0, 0, 0, 0]
+};
+
+function adjustCounter(type, playerIdx, delta) {
+    const maxTotal = 13;
+    const currentTotal = counters[type].reduce((a, b) => a + b, 0);
+    const newVal = counters[type][playerIdx] + delta;
+
+    if (newVal < 0) return;
+    if (delta > 0 && currentTotal >= maxTotal) return;
+
+    counters[type][playerIdx] = newVal;
+
+    const pointsPer = type === 'lotosh' ? -3 : -2;
+    document.getElementById(`${type}-count-${playerIdx}`).textContent = newVal;
+    document.getElementById(`${type}-pts-${playerIdx}`).textContent = (newVal * pointsPer);
+
+    const total = counters[type].reduce((a, b) => a + b, 0);
+    document.getElementById(`${type}-total-count`).textContent = total;
+
+    updateLotoshRunningTotal();
+}
+
+function updateLotoshRunningTotal() {
+    const container = document.getElementById('lotosh-running-total');
+    if (!container) return;
+
+    let totals = [0, 0, 0, 0];
+    // Lotosh
+    for (let i = 0; i < 4; i++) {
+        totals[i] += counters.lotosh[i] * -3;
+    }
+    // Diamonds
+    for (let i = 0; i < 4; i++) {
+        totals[i] += counters.diamonds[i] * -2;
+    }
+    // Queens
+    for (let qi = 0; qi < 4; qi++) {
+        const sel = document.getElementById(`queen-${qi}`);
+        if (sel && sel.value !== '') {
+            totals[parseInt(sel.value)] += -5;
+        }
+    }
+    // King
+    const kingSel = document.getElementById('king-spades');
+    if (kingSel && kingSel.value !== '') {
+        totals[parseInt(kingSel.value)] += -15;
+    }
+
+    const grandTotal = totals.reduce((a, b) => a + b, 0);
+
+    container.innerHTML = `
+        <div class="lotosh-total-title">ملخص النقاط الحالية لهذه الجولة</div>
+        ${gameState.players.map((p, i) => `
+            <div class="lotosh-total-row">
+                <span>${p}</span>
+                <span class="val negative">${totals[i]}</span>
+            </div>
+        `).join('')}
+        <div class="divider"></div>
+        <div class="lotosh-total-row">
+            <span><strong>المجموع الكلي</strong></span>
+            <span class="val ${grandTotal === -100 ? 'positive' : 'negative'}"><strong>${grandTotal}</strong> / -100</span>
+        </div>
+    `;
+}
+
+// Add event listeners for selects to update running total
+document.addEventListener('change', function(e) {
+    if (e.target.id && (e.target.id.startsWith('queen-') || e.target.id === 'king-spades')) {
+        updateLotoshRunningTotal();
+    }
+});
+
+function submitLotoshRound() {
+    // Validate
+    const lotoshTotal = counters.lotosh.reduce((a, b) => a + b, 0);
+    const diamondsTotal = counters.diamonds.reduce((a, b) => a + b, 0);
+
+    if (lotoshTotal !== 13) {
+        showError('lotosh-error', `مجموع اللطوش يجب أن يكون 13 (الحالي: ${lotoshTotal})`);
+        return;
+    }
+    if (diamondsTotal !== 13) {
+        showError('lotosh-error', `مجموع ورق الديناري يجب أن يكون 13 (الحالي: ${diamondsTotal})`);
+        return;
+    }
+
+    // Validate queens
+    const queens = [];
+    for (let qi = 0; qi < 4; qi++) {
+        const val = document.getElementById(`queen-${qi}`).value;
+        if (val === '') {
+            showError('lotosh-error', 'يرجى تحديد من أكل كل بنت');
+            return;
+        }
+        queens.push(parseInt(val));
+    }
+
+    // Validate king
+    const kingVal = document.getElementById('king-spades').value;
+    if (kingVal === '') {
+        showError('lotosh-error', 'يرجى تحديد من أكل شيخ الكبة');
+        return;
+    }
+    const king = parseInt(kingVal);
+
+    // Calculate scores
+    const roundScores = [0, 0, 0, 0];
+
+    // Lotosh: each trick = -3
+    for (let i = 0; i < 4; i++) {
+        roundScores[i] += counters.lotosh[i] * -3;
+    }
+
+    // Diamonds: each card = -2
+    for (let i = 0; i < 4; i++) {
+        roundScores[i] += counters.diamonds[i] * -2;
+    }
+
+    // Queens: each = -5
+    queens.forEach(playerIdx => {
+        roundScores[playerIdx] += -5;
+    });
+
+    // King of spades: -15
+    roundScores[king] += -15;
+
+    // Validate total = -100
+    const total = roundScores.reduce((a, b) => a + b, 0);
+    if (total !== -100) {
+        showError('lotosh-error', `خطأ في الحساب: المجموع ${total} بدلاً من -100. يرجى التحقق من البيانات.`);
+        return;
+    }
+
+    // Apply scores
+    for (let i = 0; i < 4; i++) {
+        gameState.scores[i] += roundScores[i];
+    }
+
+    // Save round result
+    gameState.roundResults.push({
+        type: 'lotosh',
+        kingdom: gameState.currentKingdom,
+        owner: gameState.players[gameState.kingdoms[gameState.currentKingdom].owner],
+        scores: [...roundScores],
+        details: {
+            lotosh: [...counters.lotosh],
+            diamonds: [...counters.diamonds],
+            queens: queens.map(q => gameState.players[q]),
+            king: gameState.players[king]
+        }
+    });
+
+    // Reset counters
+    counters = { lotosh: [0, 0, 0, 0], diamonds: [0, 0, 0, 0] };
+
+    showRoundSummary(roundScores, 'لطوش');
+}
+
+// ==================== ROUND SUMMARY ====================
+function showRoundSummary(roundScores, typeName) {
+    const overlay = document.getElementById('round-summary-overlay');
+    const content = document.getElementById('round-summary-content');
+    const overallRound = gameState.currentRound + 1;
+
+    content.innerHTML = `
+        <h3>نتائج الجولة ${overallRound} - ${typeName}</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>اللاعب</th>
+                    <th>نقاط الجولة</th>
+                    <th>المجموع الكلي</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${gameState.players.map((p, i) => `
+                    <tr>
+                        <td>${p}</td>
+                        <td class="${roundScores[i] >= 0 ? 'positive' : 'negative'}">${roundScores[i] > 0 ? '+' : ''}${roundScores[i]}</td>
+                        <td class="${gameState.scores[i] >= 0 ? 'positive' : 'negative'}">${gameState.scores[i] > 0 ? '+' : ''}${gameState.scores[i]}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+        <div style="text-align:center; margin-top:20px;">
+            <button class="btn btn-primary" onclick="nextRound()">متابعة ▶</button>
+        </div>
+    `;
+
+    overlay.classList.add('active');
+}
+
+function nextRound() {
+    document.getElementById('round-summary-overlay').classList.remove('active');
+
+    gameState.currentRound++;
+
+    if (gameState.currentRound >= 8) {
+        showFinalResults();
+        return;
+    }
+
+    gameState.currentRoundInKingdom++;
+
+    if (gameState.currentRoundInKingdom >= 2) {
+        // Move to next kingdom
+        gameState.currentKingdom++;
+        gameState.currentRoundInKingdom = 0;
+        gameState.firstRequest = null;
+    }
+
+    gameState.phase = 'choose-request';
+    updateScoreboard();
+    updateProgress();
+
+    // Reset counters for new round
+    counters = { lotosh: [0, 0, 0, 0], diamonds: [0, 0, 0, 0] };
+
+    renderGamePhase();
+}
+
+// ==================== FINAL RESULTS ====================
+function showFinalResults() {
+    showScreen('results-screen');
+
+    let sorted = gameState.players.map((name, i) => ({
+        name, score: gameState.scores[i], index: i
+    }));
+    sorted.sort((a, b) => b.score - a.score);
+
+    const medals = ['🥇', '🥈', '🥉', ''];
+    const classes = ['first', 'second', 'third', ''];
+
+    const resultsDiv = document.getElementById('final-results');
+    resultsDiv.innerHTML = `
+        <h2>🏆 النتائج النهائية 🏆</h2>
+        ${sorted.map((p, idx) => `
+            <div class="result-card ${classes[idx]}">
+                <div class="result-rank">#${idx + 1}</div>
+                <div class="result-details">
+                    <div class="name">${p.name}</div>
+                    <div class="score">${p.score > 0 ? '+' : ''}${p.score} نقطة</div>
+                </div>
+                <div class="result-medal">${medals[idx]}</div>
+            </div>
+        `).join('')}
+        <div style="margin-top:15px;">
+            <h3 style="color:#ffd700; margin-bottom:15px;">تفاصيل الجولات</h3>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>الجولة</th>
+                        <th>النوع</th>
+                        <th>المملكة</th>
+                        ${gameState.players.map(p => `<th>${p}</th>`).join('')}
+                    </tr>
+                </thead>
+                <tbody>
+                    ${gameState.roundResults.map((r, idx) => `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td>${r.type === 'trex' ? '🃏 تركس' : '👋 لطوش'}</td>
+                            <td>${r.owner}</td>
+                            ${r.scores.map(s => `<td class="${s >= 0 ? 'positive' : 'negative'}">${s > 0 ? '+' : ''}${s}</td>`).join('')}
+                        </tr>
+                    `).join('')}
+                    <tr style="font-weight:700; border-top: 2px solid rgba(255,215,0,0.3);">
+                        <td colspan="3">المجموع</td>
+                        ${gameState.scores.map(s => `<td class="${s >= 0 ? 'positive' : 'negative'}">${s > 0 ? '+' : ''}${s}</td>`).join('')}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:30px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="goHomeFromResults()">🏠 الصفحة الرئيسية</button>
+            <button class="btn btn-success" onclick="saveGameFinal()">💾 حفظ اللعبة</button>
+        </div>
+    `;
+}
+
+function goHomeFromResults() {
+    showScreen('home-screen');
+}
+
+function saveGameFinal() {
+    saveGameToStorage();
+    alert('تم حفظ اللعبة بنجاح!');
+}
+
+// ==================== SAVE / LOAD ====================
+function saveGame() {
+    saveGameToStorage();
+    alert('تم حفظ اللعبة بنجاح! 💾');
+}
+
+function saveGameToStorage() {
+    let savedGames = JSON.parse(localStorage.getItem('trex-games') || '[]');
+
+    const gameData = {
+        id: gameState.id || Date.now(),
+        timestamp: new Date().toISOString(),
+        players: [...gameState.players],
+        scores: [...gameState.scores],
+        currentRound: gameState.currentRound,
+        roundResults: JSON.parse(JSON.stringify(gameState.roundResults)),
+        kingdoms: JSON.parse(JSON.stringify(gameState.kingdoms)),
+        phase: gameState.phase,
+        currentKingdom: gameState.currentKingdom,
+        currentRoundInKingdom: gameState.currentRoundInKingdom,
+        firstRequest: gameState.firstRequest,
+        completed: gameState.currentRound >= 8
+    };
+
+    // Update if exists
+    const existingIdx = savedGames.findIndex(g => g.id === gameData.id);
+    if (existingIdx >= 0) {
+        savedGames[existingIdx] = gameData;
+    } else {
+        gameState.id = gameData.id;
+        savedGames.push(gameData);
+    }
+
+    localStorage.setItem('trex-games', JSON.stringify(savedGames));
+}
+
+function showSavedGames() {
+    showScreen('saved-screen');
+    const container = document.getElementById('saved-games-container');
+    const savedGames = JSON.parse(localStorage.getItem('trex-games') || '[]');
+
+    if (savedGames.length === 0) {
+        container.innerHTML = '<div class="no-saved-games">📭 لا توجد ألعاب محفوظة</div>';
+        return;
+    }
+
+    container.innerHTML = '<div class="saved-games-list">' +
+        savedGames.map(game => {
+            const date = new Date(game.timestamp);
+            const dateStr = date.toLocaleDateString('ar') + ' ' + date.toLocaleTimeString('ar', {hour: '2-digit', minute: '2-digit'});
+            const status = game.completed ? '✅ مكتملة' : `⏳ الجولة ${game.currentRound}/8`;
+            return `
+                <div class="saved-game-item">
+                    <div class="saved-game-info">
+                        <div class="title">${game.players.join(' ، ')}</div>
+                        <div class="details">${dateStr} | ${status}</div>
+                    </div>
+                    <div class="saved-game-actions">
+                        <button class="btn btn-small btn-primary" onclick="loadGame(${game.id})">▶ تحميل</button>
+                        <button class="btn btn-small btn-danger" onclick="deleteGame(${game.id})">🗑</button>
+                    </div>
+                </div>
+            `;
+        }).join('') + '</div>';
+}
+
+function loadGame(id) {
+    const savedGames = JSON.parse(localStorage.getItem('trex-games') || '[]');
+    const game = savedGames.find(g => g.id === id);
+    if (!game) return;
+
+    gameState = {
+        id: game.id,
+        players: game.players,
+        scores: game.scores,
+        currentRound: game.currentRound,
+        roundResults: game.roundResults,
+        kingdoms: game.kingdoms,
+        phase: game.phase,
+        currentKingdom: game.currentKingdom,
+        currentRoundInKingdom: game.currentRoundInKingdom,
+        firstRequest: game.firstRequest
+    };
+
+    if (game.completed) {
+        showFinalResults();
+    } else {
+        showScreen('game-screen');
+        updateScoreboard();
+        updateProgress();
+        counters = { lotosh: [0, 0, 0, 0], diamonds: [0, 0, 0, 0] };
+        renderGamePhase();
+    }
+}
+
+function deleteGame(id) {
+    if (!confirm('هل تريد حذف هذه اللعبة؟')) return;
+    let savedGames = JSON.parse(localStorage.getItem('trex-games') || '[]');
+    savedGames = savedGames.filter(g => g.id !== id);
+    localStorage.setItem('trex-games', JSON.stringify(savedGames));
+    showSavedGames();
+}
+
+// ==================== UTILITY ====================
+function showError(elementId, message) {
+    const el = document.getElementById(elementId);
+    el.textContent = message;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+let confirmCallback = null;
+function showConfirm(title, message, callback) {
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-message').textContent = message;
+    document.getElementById('confirm-dialog').classList.add('active');
+    confirmCallback = callback;
+    document.getElementById('confirm-yes-btn').onclick = function() {
+        closeConfirm();
+        if (confirmCallback) confirmCallback();
+    };
+}
+
+function closeConfirm() {
+    document.getElementById('confirm-dialog').classList.remove('active');
+    confirmCallback = null;
+}
+
+function confirmNewGame() {
+    showConfirm('لعبة جديدة', 'هل تريد إنهاء اللعبة الحالية وبدء لعبة جديدة؟', function() {
+        showScreen('setup-screen');
+        document.getElementById('p1name').value = '';
+        document.getElementById('p2name').value = '';
+        document.getElementById('p3name').value = '';
+        document.getElementById('p4name').value = '';
+    });
+}
+
+function confirmGoHome() {
+    showConfirm('العودة للرئيسية', 'هل تريد العودة للصفحة الرئيسية؟ تأكد من حفظ اللعبة أولاً.', function() {
+        showScreen('home-screen');
+    });
+}
+</script>
+
+</body>
+</html>
+```
